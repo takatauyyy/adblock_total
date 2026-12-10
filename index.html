@@ -122,6 +122,11 @@
       border: 1px solid rgba(239, 35, 35, 0.35);
     }
     .instructions.show { display: block; }
+    .platform-block + .platform-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
     .dns-box {
       background: #090d16;
       padding: 10px 14px;
@@ -132,7 +137,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 12px 0;
+      margin: 10px 0;
       border: 1px solid rgba(255,255,255,0.08);
     }
     .copy-btn {
@@ -183,25 +188,41 @@
       ? "TAKAADBLOCK • Android"
       : "TAKAADBLOCK • Android & iOS";
 
-    function getAndroidActivateHTML() {
+    function getActivateInstructionsHTML() {
       return `
-        <strong>📲 Cómo activar en Android (15 seg):</strong>
-        <div class="dns-box">
-          <span>${DNS_HOST}</span>
-          <button class="copy-btn" onclick="copyHost()">Copiar</button>
+        <div class="platform-block">
+          <strong>📲 Cómo instalar y activar en iOS (iPhone):</strong><br>
+          1. Tocá <b>"Permitir"</b> en el cartel de descarga del perfil.<br>
+          2. Abrí <b>Ajustes → Perfil descargado</b> (o <b>General → VPN y gestión de dispositivos</b>).<br>
+          3. Tocá <b>Instalar</b> y seleccioná el perfil en <b>DNS</b>.
         </div>
-        1. Abrí <b>Ajustes</b> de tu teléfono.<br>
-        2. Entrá en <b>Conexiones → Más ajustes de conexión → DNS privado</b> (o <b>Red e internet → DNS privado</b>).<br>
-        3. Elegí <b>Nombre de host del proveedor de DNS privado</b>, pegá <b>${DNS_HOST}</b> y tocá <b>Guardar</b>.
+        <div class="platform-block">
+          <strong>🤖 Cómo instalar y activar en Android:</strong>
+          <div class="dns-box">
+            <span>${DNS_HOST}</span>
+            <button class="copy-btn" onclick="copyHost()">Copiar</button>
+          </div>
+          1. Abrí <b>Ajustes</b> de tu teléfono.<br>
+          2. Entrá en <b>Conexiones → Más ajustes de conexión → DNS privado</b> (o <b>Red e internet → DNS privado</b>).<br>
+          3. Elegí <b>Nombre de host del proveedor de DNS privado</b>, pegá <b>${DNS_HOST}</b> y tocá <b>Guardar</b>.
+        </div>
       `;
     }
 
-    function getAndroidDeactivateHTML() {
+    function getDeactivateInstructionsHTML() {
       return `
-        <strong>⏹️ Cómo desactivar en Android:</strong><br>
-        1. Abrí <b>Ajustes</b> y entrá en <b>DNS privado</b>.<br>
-        2. Cambiá de proveedor a <b>Desactivado</b> o <b>Automático</b>.<br>
-        3. Tocá <b>Guardar</b> para volver a la conexión normal.
+        <div class="platform-block">
+          <strong>⏹️ Cómo desactivar o quitar en iOS (iPhone):</strong><br>
+          1. Abrí <b>Ajustes → General → VPN y gestión de dispositivos</b>.<br>
+          2. Entrá en el perfil <b>TAKAADBLOCK</b>.<br>
+          3. Tocá <b>Eliminar perfil</b> (o volvé el DNS a <b>Automático</b>).
+        </div>
+        <div class="platform-block">
+          <strong>⏹️ Cómo desactivar en Android:</strong><br>
+          1. Abrí <b>Ajustes</b> y entrá en <b>DNS privado</b>.<br>
+          2. Cambiá de proveedor a <b>Desactivado</b> o <b>Automático</b>.<br>
+          3. Tocá <b>Guardar</b> para volver a la conexión normal.
+        </div>
       `;
     }
 
@@ -219,18 +240,12 @@
         status.textContent = "TAKAADBLOCK Activado";
         sub.textContent = "Tocá el logo otra vez para apagarlo";
         box.classList.add("show");
+        box.innerHTML = getActivateInstructionsHTML();
 
         if (isIOS) {
           downloadIOSProfile();
-          box.innerHTML = `
-            <strong>📲 Último paso en tu iPhone (10 seg):</strong><br>
-            1. Tocá <b>"Permitir"</b> en el cartel de descarga.<br>
-            2. Abrí <b>Ajustes → Perfil descargado</b> (arriba de todo).<br>
-            3. Tocá <b>Instalar</b> y listo, chau anuncios en todo el sistema.
-          `;
         } else {
           navigator.clipboard?.writeText(DNS_HOST);
-          box.innerHTML = getAndroidActivateHTML();
         }
       } else {
         btn.classList.remove("active");
@@ -238,17 +253,7 @@
         status.textContent = "Bloqueo desactivado";
         sub.textContent = "Filtro apagado • Tocá el logo para activar";
         box.classList.add("show");
-
-        if (isIOS) {
-          box.innerHTML = `
-            <strong>⏹️ Cómo desactivar o quitar en iPhone:</strong><br>
-            1. Abrí <b>Ajustes → General → VPN y gestión de dispositivos</b>.<br>
-            2. Entrá en el perfil <b>TAKAADBLOCK</b>.<br>
-            3. Tocá <b>Eliminar perfil</b> (o volvé el DNS a <b>Automático</b>).
-          `;
-        } else {
-          box.innerHTML = getAndroidDeactivateHTML();
-        }
+        box.innerHTML = getDeactivateInstructionsHTML();
       }
     }
 
