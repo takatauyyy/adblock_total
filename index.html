@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShieldBlock — Bloqueador de Anuncios Gratis</title>
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="manifest.json" />
+  <title>TAKAADBLOCK — Bloqueador de Anuncios</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #131a2a;
+      --bg: #090d16;
+      --card: #121929;
       --accent: #00e599;
       --accent-glow: rgba(0, 229, 153, 0.35);
-      --text: #f3f4f6;
+      --text: #f9fafb;
       --muted: #9ca3af;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -20,106 +22,108 @@
       color: var(--text);
       display: flex;
       justify-content: center;
+      align-items: center;
       min-height: 100vh;
       padding: 20px;
     }
     .app {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       gap: 20px;
-    }
-    header {
       text-align: center;
-      padding-top: 10px;
     }
-    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.5px; }
-    header p { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
-
-    .power-container {
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(0, 229, 153, 0.12);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .power-card {
       background: var(--card);
-      border-radius: 24px;
-      padding: 32px 20px;
-      text-align: center;
-      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 28px;
+      padding: 36px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
     .power-btn {
-      width: 140px;
-      height: 140px;
+      width: 155px;
+      height: 155px;
       border-radius: 50%;
       border: 4px solid #263147;
-      background: #182236;
+      background: #172136;
       color: var(--muted);
       font-size: 1.1rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.25s ease;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
     }
     .power-btn.active {
       border-color: var(--accent);
       color: var(--accent);
-      box-shadow: 0 0 35px var(--accent-glow);
-      background: rgba(0, 229, 153, 0.08);
+      box-shadow: 0 0 45px var(--accent-glow);
+      background: rgba(0, 229, 153, 0.1);
+      transform: scale(1.03);
     }
     .status-text {
-      margin-top: 16px;
-      font-size: 0.95rem;
+      margin-top: 18px;
+      font-size: 1rem;
       font-weight: 600;
     }
-
-    .modes {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .sub-status {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
-    .mode-card {
-      background: var(--card);
-      border: 2px solid transparent;
-      border-radius: 16px;
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .mode-card.selected {
-      border-color: var(--accent);
-      background: rgba(0, 229, 153, 0.05);
-    }
-    .mode-card h3 { margin: 0 0 4px; font-size: 1rem; }
-    .mode-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
-
     .instructions {
       background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      font-size: 0.88rem;
-      line-height: 1.5;
+      border-radius: 18px;
+      padding: 18px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      text-align: left;
       display: none;
-      border: 1px solid rgba(0, 229, 153, 0.3);
+      border: 1px solid rgba(0, 229, 153, 0.35);
     }
     .instructions.show { display: block; }
     .dns-box {
-      background: #0b0f19;
-      padding: 10px 12px;
-      border-radius: 10px;
+      background: #090d16;
+      padding: 10px 14px;
+      border-radius: 12px;
       font-family: monospace;
       font-size: 0.95rem;
       color: var(--accent);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 10px 0;
+      margin: 12px 0;
+      border: 1px solid rgba(255,255,255,0.08);
     }
     .copy-btn {
       background: var(--accent);
-      color: #052016;
+      color: #042116;
       border: none;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
@@ -129,101 +133,77 @@
 <body>
   <div class="app">
     <header>
-      <h1>🛡️ ShieldBlock</h1>
-      <p id="deviceBadge">Detectando dispositivo...</p>
+      <h1>🛡️ TAKAADBLOCK</h1>
+      <p>Bloquea anuncios en juegos, apps y web</p>
+      <span class="badge" id="deviceBadge">Modo Total Listo</span>
     </header>
 
-    <div class="power-container">
-      <button id="powerBtn" class="power-btn" onclick="activateBlocker()">
-        <span style="font-size: 2rem;">⏻</span>
+    <div class="power-card">
+      <button id="powerBtn" class="power-btn" onclick="activateTotalMode()">
+        <span style="font-size: 2.4rem;">⏻</span>
         <span id="btnLabel">ACTIVAR</span>
       </button>
-      <div class="status-text" id="statusText">Protección desactivada</div>
-    </div>
-
-    <div class="modes">
-      <div class="mode-card selected" onclick="selectMode('ads', this)">
-        <h3>🚀 Bloqueo Total (Recomendado)</h3>
-        <p>Elimina anuncios en juegos, apps y navegadores web.</p>
-      </div>
-      <div class="mode-card" onclick="selectMode('privacy', this)">
-        <h3>🔒 Anti-Rastreo + Seguridad</h3>
-        <p>Bloquea publicidad, rastreadores ocultos y sitios maliciosos.</p>
-      </div>
-      <div class="mode-card" onclick="selectMode('family', this)">
-        <h3>👨‍👩‍👧 Modo Familiar</h3>
-        <p>Bloquea anuncios y filtra contenido para adultos.</p>
-      </div>
+      <div class="status-text" id="statusText">Bloqueo desactivado</div>
+      <div class="sub-status" id="subStatus">Tocá el botón para activar el filtro total</div>
     </div>
 
     <div id="instructionsBox" class="instructions"></div>
   </div>
 
   <script>
-    const modes = {
-      ads: { name: "Bloqueo Total", host: "dns.adguard-dns.com" },
-      privacy: { name: "Anti-Rastreo", host: "base.dns.mullvad.net" },
-      family: { name: "Modo Familiar", host: "family.adguard-dns.com" }
-    };
-
-    let currentMode = "ads";
+    const DNS_HOST = "dns.adguard-dns.com";
     const ua = navigator.userAgent || "";
     const isIOS = /iPhone|iPad|iPod/i.test(ua);
     const isAndroid = /Android/i.test(ua);
 
     document.getElementById("deviceBadge").textContent = isIOS
-      ? "Modo iPhone / iOS detectado"
+      ? "TAKAADBLOCK • iPhone / iOS"
       : isAndroid
-      ? "Modo Android detectado"
-      : "Compatible con Android y iPhone";
+      ? "TAKAADBLOCK • Android"
+      : "TAKAADBLOCK • Android & iOS";
 
-    function selectMode(modeKey, el) {
-      currentMode = modeKey;
-      document.querySelectorAll(".mode-card").forEach(c => c.classList.remove("selected"));
-      el.classList.add("selected");
-    }
-
-    function activateBlocker() {
+    function activateTotalMode() {
       const btn = document.getElementById("powerBtn");
       const label = document.getElementById("btnLabel");
       const status = document.getElementById("statusText");
+      const sub = document.getElementById("subStatus");
       const box = document.getElementById("instructionsBox");
-      const selected = modes[currentMode];
 
       btn.classList.add("active");
       label.textContent = "ACTIVO";
-      status.textContent = `Listo para activar: ${selected.name}`;
+      status.textContent = "TAKAADBLOCK Activado";
+      sub.textContent = "Filtro anti-anuncios y pop-ups listo";
       box.classList.add("show");
 
       if (isIOS) {
-        downloadIOSProfile(selected);
+        downloadIOSProfile();
         box.innerHTML = `
-          <strong>📲 Pasos finales en tu iPhone (10 segundos):</strong><br>
-          1. Tocá <b>"Permitir"</b> en el aviso de descarga del perfil.<br>
+          <strong>📲 Último paso en tu iPhone (10 seg):</strong><br>
+          1. Tocá <b>"Permitir"</b> en el cartel de descarga.<br>
           2. Abrí <b>Ajustes → Perfil descargado</b> (arriba de todo).<br>
-          3. Tocá <b>Instalar</b> y listo, anuncios bloqueados.
+          3. Tocá <b>Instalar</b> y listo, chau anuncios en todo el sistema.
         `;
       } else {
-        navigator.clipboard?.writeText(selected.host);
+        navigator.clipboard?.writeText(DNS_HOST);
         box.innerHTML = `
-          <strong>📲 Copiamos el filtro automáticamente. Seguí estos 3 pasos:</strong>
+          <strong>📲 Copiamos el filtro automáticamente:</strong>
           <div class="dns-box">
-            <span>${selected.host}</span>
-            <button class="copy-btn" onclick="copyHost('${selected.host}')">Copiar</button>
+            <span>${DNS_HOST}</span>
+            <button class="copy-btn" onclick="copyHost()">Copiar</button>
           </div>
           1. Abrí <b>Ajustes</b> de tu celular.<br>
-          2. Buscá <b>DNS Privado</b> (en Conexiones / Más ajustes de conexión).<br>
+          2. Entrá a <b>Conexiones → Más ajustes → DNS Privado</b>.<br>
           3. Elegí <b>Nombre de host del proveedor de DNS privado</b>, pegá el texto y tocá <b>Guardar</b>.
         `;
       }
     }
 
-    function copyHost(text) {
-      navigator.clipboard.writeText(text);
-      alert("¡Filtro copiado! Ahora pegalo en Ajustes > DNS Privado.");
+    function copyHost() {
+      navigator.clipboard.writeText(DNS_HOST);
+      alert("¡Filtro copiado! Pegalo en Ajustes > DNS Privado.");
     }
 
-    function downloadIOSProfile(mode) {
+    function downloadIOSProfile() {
       const uuid1 = crypto.randomUUID();
       const uuid2 = crypto.randomUUID();
       const mobileconfig = `<?xml version="1.0" encoding="UTF-8"?>
@@ -238,14 +218,14 @@
         <key>DNSProtocol</key>
         <string>TLS</string>
         <key>ServerName</key>
-        <string>${mode.host}</string>
+        <string>${DNS_HOST}</string>
       </dict>
       <key>PayloadDescription</key>
-      <string>Filtro de bloqueo de anuncios ShieldBlock</string>
+      <string>Filtro de bloqueo TAKAADBLOCK</string>
       <key>PayloadDisplayName</key>
-      <string>ShieldBlock - ${mode.name}</string>
+      <string>TAKAADBLOCK</string>
       <key>PayloadIdentifier</key>
-      <string>com.shieldblock.dns.${uuid1}</string>
+      <string>com.takaadblock.dns.${uuid1}</string>
       <key>PayloadType</key>
       <string>com.apple.dnsSettings.managed</string>
       <key>PayloadUUID</key>
@@ -255,9 +235,9 @@
     </dict>
   </array>
   <key>PayloadDisplayName</key>
-  <string>ShieldBlock (${mode.name})</string>
+  <string>TAKAADBLOCK</string>
   <key>PayloadIdentifier</key>
-  <string>com.shieldblock.profile.${uuid2}</string>
+  <string>com.takaadblock.profile.${uuid2}</string>
   <key>PayloadRemovalDisallowed</key>
   <false/>
   <key>PayloadType</key>
@@ -273,7 +253,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "ShieldBlock.mobileconfig";
+      a.download = "TAKAADBLOCK.mobileconfig";
       a.click();
     }
   </script>
