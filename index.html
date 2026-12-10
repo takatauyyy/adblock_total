@@ -236,3 +236,80 @@
         btn.classList.remove("active");
         label.textContent = "ACTIVAR";
         status.textContent = "Bloqueo desactivado";
+        sub.textContent = "Filtro apagado • Tocá el logo para activar";
+        box.classList.add("show");
+
+        if (isIOS) {
+          box.innerHTML = `
+            <strong>⏹️ Cómo desactivar o quitar en iPhone:</strong><br>
+            1. Abrí <b>Ajustes → General → VPN y gestión de dispositivos</b>.<br>
+            2. Entrá en el perfil <b>TAKAADBLOCK</b>.<br>
+            3. Tocá <b>Eliminar perfil</b> (o volvé el DNS a <b>Automático</b>).
+          `;
+        } else {
+          box.innerHTML = getAndroidDeactivateHTML();
+        }
+      }
+    }
+
+    function copyHost() {
+      navigator.clipboard?.writeText(DNS_HOST);
+      alert("¡Filtro copiado! Pegalo en Ajustes > DNS Privado.");
+    }
+
+    function downloadIOSProfile() {
+      const uuid1 = crypto.randomUUID();
+      const uuid2 = crypto.randomUUID();
+      const mobileconfig = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>DNSSettings</key>
+      <dict>
+        <key>DNSProtocol</key>
+        <string>TLS</string>
+        <key>ServerName</key>
+        <string>${DNS_HOST}</string>
+      </dict>
+      <key>PayloadDescription</key>
+      <string>Filtro de bloqueo TAKAADBLOCK</string>
+      <key>PayloadDisplayName</key>
+      <string>TAKAADBLOCK</string>
+      <key>PayloadIdentifier</key>
+      <string>com.takaadblock.dns.${uuid1}</string>
+      <key>PayloadType</key>
+      <string>com.apple.dnsSettings.managed</string>
+      <key>PayloadUUID</key>
+      <string>${uuid1}</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key>
+  <string>TAKAADBLOCK</string>
+  <key>PayloadIdentifier</key>
+  <string>com.takaadblock.profile.${uuid2}</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>${uuid2}</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>`;
+
+      const blob = new Blob([mobileconfig], { type: "application/x-apple-aspen-config" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "TAKAADBLOCK.mobileconfig";
+      a.click();
+    }
+  </script>
+</body>
+</html>
